@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HERO DENTIST ACADEMY</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root{--bg:#f3f7ff;--card:#fff;--ink:#0f2147;--mut:#5b6b8c;--pri:#1457d9;--pri2:#0b3a9e;--ok:#12a150;--bad:#d93025;--line:#dbe5fa}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1428;--card:#14203d;--ink:#eaf0ff;--mut:#9fb0d6;--line:#26345a;--pri:#4d8dff}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:17px;line-height:1.7}
+header{background:linear-gradient(135deg,var(--pri2),var(--pri));color:#fff;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 18px;border-radius:0 0 22px 22px;text-align:center}
+header b{font-size:20px;letter-spacing:1px;display:block}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 100px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
+h2{font-size:20px;margin:6px 0 10px}h3{font-size:18px;margin:4px 0 8px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,select{width:100%;padding:12px;font-size:17px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-family:inherit}
+.btn{display:block;width:100%;padding:14px;margin:10px 0 0;border:0;border-radius:12px;background:var(--pri);color:#fff;font-size:17px;font-weight:700;font-family:inherit;text-align:center;text-decoration:none;cursor:pointer}
+.btn.alt{background:transparent;color:var(--pri);border:2px solid var(--pri)}.btn.tg{background:#229ed9}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;border:0;background:none;color:var(--mut);padding:10px 2px;font-size:13px;font-family:inherit;cursor:pointer}
+nav button.on{color:var(--pri);font-weight:700}nav span{display:block;font-size:22px}
+.opt{display:block;width:100%;text-align:right;padding:13px;margin:8px 0;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:17px;font-family:inherit;cursor:pointer}
+.opt.ok{border-color:var(--ok);background:rgba(18,161,80,.14)}.opt.bad{border-color:var(--bad);background:rgba(217,48,37,.14)}
+.exp{background:rgba(20,87,217,.1);border-right:4px solid var(--pri);padding:10px 12px;border-radius:10px;margin-top:10px}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--pri)}
+.hint{color:var(--mut);font-size:15px}.err{color:var(--bad);font-size:15px}
+ul{padding-right:20px;margin:6px 0}.s{padding:10px 0;border-bottom:1px solid var(--line)}.s small{display:block;color:var(--mut);font-size:15px}
+.tabs{display:flex;gap:8px}.tabs .btn{margin-top:0}
+</style>
+</head>
+<body>
+<header><b>HERO DENTIST ACADEMY</b><small>Be Your Own HERO</small></header>
+<div class="wrap" id="app"></div>
+<nav id="nav" hidden></nav>
+<script>
+var SB_URL="https://dzzcaefcomdjbnvprsmq.supabase.co";
+var SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR6emNhZWZjb21kamJudnByc21xIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNDA3NDksImV4cCI6MjExMTkxNjc0OX0.-qggAjUSytDV0O-2FnsmAxA6CwB6jJK6k6QGSVlowGM";
+var TG_LINK="https://t.me/";
+var UNIS=["الجلالة","القاهرة","عين شمس","الإسكندرية","أخرى"];
+var sb=supabase.createClient(SB_URL,SB_KEY),ME=null,P=null,ADM=false,V={};
+function $(h){document.getElementById("app").innerHTML=h}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function gv(i){return document.getElementById(i).value.trim()}
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}return a}
+function mail(p){return p+"@heroacademy.app"}
+function err(m){var e=document.getElementById("er");if(e)e.textContent=m}
+
+async function init(){
+ var r=await sb.auth.getSession();
+ if(r.data.session){ME=r.data.session.user;await loadMe();go("content")}else authView("login")}
+async function loadMe(){
+ var p=await sb.from("profiles").select("*").eq("id",ME.id).maybeSingle();P=p.data;
+ var a=await sb.rpc("is_admin");ADM=a.data===true}
+function authView(m){document.getElementById("nav").hidden=true;
+ var reg=m=="reg";
+ $('<div class="card"><div class="tabs"><button class="btn'+(reg?" alt":"")+'" onclick="authView(\'login\')">دخول</button><button class="btn'+(reg?"":" alt")+'" onclick="authView(\'reg\')">حساب جديد</button></div>'+
+ (reg?'<label>الاسم</label><input id="n">':'')+
+ '<label>رقم التليفون</label><input id="p" type="tel" inputmode="numeric">'+
+ '<label>الباسورد</label><input id="w" type="password">'+
+ (reg?'<label>الجامعة</label><select id="u">'+UNIS.map(function(u){return"<option>"+u+"</option>"}).join("")+'</select><label>الدفعة</label><input id="b" placeholder="مثال: 2026">':'')+
+ '<button class="btn" onclick="'+(reg?"doReg()":"doLogin()")+'">'+(reg?"إنشاء الحساب":"دخول")+'</button><p id="er" class="err"></p></div>')}
+function okPhone(p){return /^01\d{9}$/.test(p)}
+async function doLogin(){var p=gv("p"),w=gv("w");if(!okPhone(p)||!w)return err("اكتب رقم تليفون صحيح والباسورد.");
+ var r=await sb.auth.signInWithPassword({email:mail(p),password:w});
+ if(r.error)return err("رقم التليفون أو الباسورد غلط.");ME=r.data.user;await loadMe();go("content")}
+async function doReg(){var n=gv("n"),p=gv("p"),w=gv("w"),u=gv("u"),b=gv("b");
+ if(!n||!okPhone(p)||!b)return err("راجع الاسم ورقم التليفون (11 رقم) والدفعة.");
+ if(w.length<6)return err("الباسورد لازم 6 حروف أو أكتر.");
+ var r=await sb.auth.signUp({email:mail(p),password:w});
+ if(r.error)return err(r.error.message.indexOf("already")>-1?"الرقم ده مسجل قبل كده، ادخل بالباسورد.":"حصلت مشكلة في التسجيل، جرّب تاني.");
+ if(!r.data.session)return err("التسجيل محتاج إعداد من الإدارة. كلّم الدعم.");
+ ME=r.data.user;
+ var q=await sb.from("profiles").insert({id:ME.id,full_name:n,phone:p,university:u,batch:b});
+ if(q.error)return err("اتسجّل الحساب بس البيانات ماتحفظتش، جرّب تدخل تاني.");
+ await loadMe();go("content")}
+
+function nav(t){V.tab=t;var n=document.getElementById("nav");n.hidden=!ME;
+ var T=[["content","📚","محتواي"],["mist","🔁","أخطائي"],["me","👤","حسابي"]];if(ADM)T.push(["admin","📊","التحكم"]);
+ n.innerHTML=T.map(function(x){return'<button class="'+(x[0]==t?"on":"")+'" onclick="go(\''+x[0]+'\')"><span>'+x[1]+'</span>'+x[2]+'</button>'}).join("")}
+function go(t){nav(t);({content:content,mist:mist,me:me,admin:admin})[t]()}
+
+async function content(){
+ $('<p class="hint">بحمّل...</p>');
+ var r=await sb.from("topics").select("*").order("sort_order");
+ var L=(r.data||[]).filter(function(t){return !t.universities.length||t.universities.indexOf(P.university)>-1});
+ $('<h2>محتواي — '+esc(P.university)+'</h2>'+(L.length?L.map(function(t){return'<div class="card"><h3>'+esc(t.name)+'</h3><span class="hint">'+esc(t.subject)+'</span><ul>'+t.summary.map(function(s){return"<li>"+esc(s)+"</li>"}).join("")+'</ul><button class="btn" onclick="practice(\''+t.id+'\')">بنك الأسئلة</button></div>'}).join(""):'<p class="hint">لسه مفيش محتوى لجامعتك.</p>')+
+ '<div class="card"><h3>المحاضرات</h3><p class="hint">المحاضرات على جروب التليجرام.</p><a class="btn tg" href="'+TG_LINK+'" target="_blank" rel="noopener">ادخل جروب التليجرام</a></div>')}
+
+async function practice(tid){
+ var r=await sb.from("questions").select("*").eq("topic_id",tid);
+ V.qs=shuf(r.data||[]);V.i=0;V.res=[];V.mode="p";if(!V.qs.length)return alert("مفيش أسئلة لسه.");showQ()}
+function showQ(){var q=V.qs[V.i];V.done=false;
+ $('<span class="hint">سؤال '+(V.i+1)+' من '+V.qs.length+'</span><div class="bar" style="margin:8px 0"><i style="width:'+(V.i/V.qs.length*100)+'%"></i></div>'+
+ '<div class="card"><h3>'+esc(q.stem)+'</h3>'+q.options.map(function(o,k){return'<button class="opt" id="o'+k+'" onclick="pick('+k+')">'+esc(o)+'</button>'}).join("")+'<div id="fx"></div></div>')}
+async function pick(k){if(V.done)return;V.done=true;var q=V.qs[V.i],ok=k==q.answer;V.res.push({q:q,ok:ok});
+ document.getElementById("o"+k).classList.add(ok?"ok":"bad");document.getElementById("o"+q.answer).classList.add("ok");
+ var last=V.i+1>=V.qs.length;
+ document.getElementById("fx").innerHTML='<div class="exp">'+(ok?"✅ ":"❌ ")+esc(q.explanation||"")+'</div><button class="btn" onclick="'+(last?"finish()":"nextQ()")+'">'+(last?"النتيجة":"التالي")+'</button>';
+ if(V.mode=="m"){var m=V.ms[V.i];
+  if(ok){var st=m.stage+1;if(st>2)await sb.from("mistakes").delete().eq("user_id",ME.id).eq("question_id",q.id);else await sb.from("mistakes").update({stage:st,due_at:new Date(Date.now()+[1,3,7][st]*864e5).toISOString()}).eq("user_id",ME.id).eq("question_id",q.id)}
+  else await sb.from("mistakes").update({stage:0,due_at:new Date(Date.now()+864e5).toISOString()}).eq("user_id",ME.id).eq("question_id",q.id)}
+ else if(!ok)await sb.from("mistakes").upsert({user_id:ME.id,question_id:q.id,stage:0,due_at:new Date(Date.now()+864e5).toISOString()})}
+function nextQ(){V.i++;showQ()}
+async function finish(){var s=V.res.filter(function(r){return r.ok}).length,n=V.res.length;
+ if(V.mode=="p")await sb.from("attempts").insert({user_id:ME.id,mode:"practice",score:s,total:n,details:V.res.map(function(r){return{q:r.q.id,ok:r.ok}})});
+ $('<div class="card" style="text-align:center"><h2>النتيجة: '+s+' / '+n+'</h2><div class="bar"><i style="width:'+(s/n*100)+'%"></i></div></div><button class="btn" onclick="go(\'content\')">رجوع</button><button class="btn alt" onclick="go(\'mist\')">راجع أخطائي</button>')}
+
+async function mist(){
+ var r=await sb.from("mistakes").select("*, questions(*)");var all=r.data||[],due=all.filter(function(m){return new Date(m.due_at)<=new Date()});
+ V.ms=due;
+ $('<h2>أخطائي</h2><div class="card"><p>في البنك: <b>'+all.length+'</b></p><p>مطلوب مراجعته الآن: <b>'+due.length+'</b></p><p class="hint">السؤال الغلط بيرجعلك بعد 1 يوم ثم 3 ثم 7، وبعدها يطلع من البنك لما تجاوب صح.</p>'+
+ (due.length?'<button class="btn" onclick="reviewM()">ابدأ المراجعة</button>':'<p class="hint">مفيش حاجة مطلوبة دلوقتي 🎉</p>')+'</div>')}
+function reviewM(){V.mode="m";V.qs=V.ms.map(function(m){return m.questions});V.i=0;V.res=[];showQ()}
+
+async function me(){
+ var a=await sb.from("attempts").select("id",{count:"exact",head:true}).eq("user_id",ME.id);
+ $('<h2>حسابي</h2><div class="card"><p><b>'+esc(P.full_name)+'</b></p><p class="hint">'+esc(P.phone)+' — '+esc(P.university)+' — دفعة '+esc(P.batch)+'</p><p>تدريبات خلصتها: <b>'+(a.count||0)+'</b></p></div><button class="btn alt" onclick="out()">تسجيل خروج</button>')}
+async function out(){await sb.auth.signOut();ME=P=null;ADM=false;authView("login")}
+
+async function admin(){
+ var r=await sb.from("profiles").select("*").order("created_at",{ascending:false});V.all=r.data||[];
+ var a=await sb.from("attempts").select("score,total");var at=a.data||[],avg=at.length?Math.round(at.reduce(function(x,y){return x+y.score/y.total},0)/at.length*100):0;
+ function cnt(k){var m={};V.all.forEach(function(x){m[x[k]]=(m[x[k]]||0)+1});return Object.keys(m).map(function(z){return[z,m[z]]}).sort(function(x,y){return y[1]-x[1]})}
+ function bars(arr){return arr.map(function(x){return'<div style="margin:10px 0"><div style="display:flex;justify-content:space-between"><span>'+esc(x[0])+'</span><b>'+x[1]+'</b></div><div class="bar"><i style="width:'+Math.round(x[1]/V.all.length*100)+'%"></i></div></div>'}).join("")}
+ $('<h2>لوحة التحكم</h2><div class="card"><p>إجمالي الطلبة: <b>'+V.all.length+'</b></p><p>تدريبات اتحلت: <b>'+at.length+'</b></p><p>متوسط النتيجة: <b>'+avg+'%</b></p></div>'+
+ '<div class="card"><h3>حسب الجامعة</h3>'+bars(cnt("university"))+'</div><div class="card"><h3>حسب الدفعة</h3>'+bars(cnt("batch"))+'</div>'+
+ '<div class="card"><h3>الطلبة</h3><input id="sq" placeholder="ابحث بالاسم أو التليفون" oninput="drawL()"><div id="ls"></div></div>');drawL()}
+function drawL(){var q=document.getElementById("sq").value.trim();
+ document.getElementById("ls").innerHTML=V.all.filter(function(x){return!q||x.full_name.indexOf(q)>-1||x.phone.indexOf(q)>-1}).map(function(x){return'<div class="s">'+esc(x.full_name)+'<small>'+esc(x.university)+' — دفعة '+esc(x.batch)+' — '+esc(x.phone)+'</small></div>'}).join("")}
+init();
+</script>
+</body>
+</html>
